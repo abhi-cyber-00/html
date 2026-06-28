@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>I Love You Khushbu</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif}
+canvas{position:fixed;inset:0}
+#msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ff6bb5;
+font-size:48px;font-weight:bold;text-shadow:0 0 10px #ff1493,0 0 30px #ff1493;
+opacity:0;transition:opacity 2s;z-index:2;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">❤️ I LOVE YOU KHUSHBU ❤️</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),msg=document.getElementById('msg');
+function rs(){c.width=innerWidth;c.height=innerHeight} rs(); onresize=rs;
+const chars="アカサタナハ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ♥";
+let cols=Math.floor(innerWidth/18),drops=Array(cols).fill(1);
+function resetDrops(){cols=Math.floor(innerWidth/18);drops=Array(cols).fill(1)}
+onresize=()=>{rs();resetDrops();}
+function heart(t){const s=12;
+return {
+x:s*16*Math.pow(Math.sin(t),3),
+y:-s*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+}}
+let phase=0,start=performance.now();
+function frame(tm){
+let e=(tm-start)/1000;
+x.fillStyle="rgba(0,0,0,.08)";x.fillRect(0,0,c.width,c.height);
+x.fillStyle="#ff1493";x.font="16px monospace";
+for(let i=0;i<drops.length;i++){
+const ch=chars[Math.floor(Math.random()*chars.length)];
+x.fillText(ch,i*18,drops[i]*18);
+if(drops[i]*18>c.height&&Math.random()>.98)drops[i]=0;
+drops[i]++;
+}
+if(e>5){
+msg.style.opacity=1;
+x.save();
+x.translate(c.width/2,c.height/2-30);
+x.strokeStyle="#ff69b4";
+x.shadowColor="#ff1493";x.shadowBlur=20;
+x.beginPath();
+for(let a=0;a<=Math.PI*2+.02;a+=0.02){
+let p=heart(a);
+if(a===0)x.moveTo(p.x,p.y);else x.lineTo(p.x,p.y);
+}
+x.stroke();
+for(let i=0;i<200;i++){
+let a=i/200*Math.PI*2+phase;
+let p=heart(a);
+x.fillStyle="hsl("+(320+20*Math.sin(a*5+phase))+ ",100%,70%)";
+x.beginPath();x.arc(p.x,p.y,2.5,0,Math.PI*2);x.fill();
+}
+x.restore();
+phase+=0.02;
+}
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
